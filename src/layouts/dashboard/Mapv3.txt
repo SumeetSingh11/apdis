@@ -1,0 +1,718 @@
+<template>
+    <div class="d-flex w-100 bg-dashboardBgColor" style="height: 89vh">
+        <!-- dashboard side bar container  -->
+        <div>
+            <DashboardSidebar />
+        </div>
+
+        <!-- map container  -->
+        <div ref="mapContainer" class="map-container rounded-lg ml-4"></div>
+        <div class="custom-district-dropdown-style">
+            <div class="bg-dashboardBgColor rounded d-flex mx-2 my-2">
+                <!-- district dropdown  -->
+                <DistDropDownComp class="my-2 text-white" />
+            </div>
+        </div>
+
+        <!-- toggle layer container  -->
+        <div class="custom-layers-style">
+            <div class="mt-2">
+                <div class="ml-5">
+                    <DashboardButton :btnPrependIcon="'mdi-layers-triple'" :btnName="'Layers'" />
+                </div>
+                <div class="ml-2 mt-1">
+                    <v-switch density="compact" label="Administrative" color="primary" value="apAdmin" hide-details=""
+                        v-model="APAdmin" @click="handlerAdmin">
+                    </v-switch>
+                    <v-switch v-model="polyRiver" density="compact" class="text-start" label="River (polygon)"
+                        color="secondary" value="polyRiver" @click="handlerRiver" hide-details="">
+                    </v-switch>
+                    <v-switch v-model="riverBasin" density="compact" class="text-start" label="River Basin"
+                        color="secondary" value="riverBasin" @click="handlerRiverBasin" hide-details="">
+                    </v-switch>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
+import DistDropDownComp from "@/components/DistDropDownComp.vue";
+import DashboardSidebar from "@/components/DashboardSidebar.vue";
+import DashboardButton from "@/components/DashboardButton.vue";
+import IconComp from "@/components/IconComp.vue";
+
+export default {
+    components: {
+        DistDropDownComp,
+        DashboardSidebar,
+        DashboardButton,
+        IconComp,
+    },
+
+    data() {
+        return {
+            map: null,
+            APAdmin: true,
+            polyRiver: true,
+            riverBasin: true,
+            selectedDistrict: "",
+        };
+    },
+
+    methods: {
+
+        async handlerAdmin() {
+            try {
+                if (this.APAdmin) {
+                    if (!this.map.getSource("APAdmin")) {
+                        this.map.addSource("APAdmin", {
+                            type: "vector",
+                            url: `mapbox://h-a-s-e-m.2rhf6ijs`,
+                        });
+                    }
+
+                    if (!this.map.getLayer("APAdmin")) {
+                        this.map.addLayer({
+                            id: "APAdmin",
+                            type: "line",
+                            source: "APAdmin",
+                            "source-layer": "State_Boundaries-1dhh86",
+                            paint: {
+                                "line-color": "black",
+                                "line-opacity": 1,
+                                "line-width": 1.5,
+                            },
+                        });
+                        console.log("APAdmin layer added");
+                    } else {
+                        console.log("APAdmin layer already added");
+                    }
+                } else {
+                    // Remove the layer and source if the switch is turned off
+                    if (this.map.getLayer("APAdmin")) {
+                        this.map.removeLayer("APAdmin");
+                    }
+                    if (this.map.getSource("APAdmin")) {
+                        this.map.removeSource("APAdmin");
+                    }
+                    console.log("APAdmin layer removed");
+                }
+            } catch (error) {
+                console.error("Error in handlerAdmin:", error);
+            }
+        },
+
+        // async handlerAdmin() {
+        //     try {
+        //         if (this.APAdmin) {
+        //             if (!this.map.getSource("APAdmin")) {
+        //                 this.map.addSource("APAdmin", {
+        //                     type: "vector",
+        //                     url: `mapbox://h-a-s-e-m.2rhf6ijs`,
+        //                 });
+        //             }
+
+        //             if (!this.map.getLayer("APAdmin")) {
+        //                 this.map.addLayer({
+        //                     id: "APAdmin",
+        //                     type: "line",
+        //                     source: "APAdmin",
+        //                     "source-layer": "State_Boundaries-1dhh86",
+        //                     paint: {
+        //                         "line-color": "black",
+        //                         "line-opacity": 1,
+        //                         "line-width": 1.5,
+        //                     },
+        //                 });
+        //                 console.log(Math.random(), "Admin layer added");
+        //             } else {
+        //                 console.log(Math.random(), "Admin layer already added");
+        //                 // Check if the admin layer is added before attempting to remove it
+        //                 if (this.map.getLayer("APAdmin") && this.map.getSource("APAdmin")) {
+        //                     // Remove the layer and source if the switch is turned off
+        //                     this.map.removeLayer("APAdmin");
+        //                     this.map.removeSource("APAdmin");
+        //                     console.log(Math.random(), "Admin layer removed");
+        //                 } else {
+        //                     console.log(Math.random(), "Admin layer not added");
+        //                 }
+        //             }
+        //         } else {
+        //         }
+        //     } catch (error) {
+        //         console.error(Math.random(), "Error in handlerAdmin:", error);
+        //     }
+        // },
+
+        // async handlerAdmin() {
+        //     if (this.APAdmin) {
+        //         if (!this.map.getSource("APAdmin")) {
+        //             this.map.addSource("APAdmin", {
+        //                 type: "vector",
+        //                 url: `mapbox://h-a-s-e-m.2rhf6ijs`,
+        //             });
+        //         }
+
+        //         if (!this.map.getLayer("APAdmin")) {
+        //             this.map.addLayer({
+        //                 id: "APAdmin",
+        //                 type: "line",
+        //                 source: "APAdmin",
+        //                 "source-layer": "State_Boundaries-1dhh86",
+        //                 paint: {
+        //                     "line-color": "black",
+        //                     "line-opacity": 1,
+        //                     "line-width": 1.5,
+        //                 },
+        //             });
+        //         }
+        //         console.log(Math.random(), "Admin layer added");
+
+        //     } else if() {
+        //         // Remove the layer and source if the switch is turned off
+        //         if (this.map.getLayer("APAdmin")) {
+        //             this.map.removeLayer("APAdmin");
+        //         }
+        //         if (this.map.getSource("APAdmin")) {
+        //             this.map.removeSource("APAdmin");
+        //         }
+        //         console.log(Math.random(), "No admin layer ");
+        //     }
+        // },
+
+
+        async handlerRiver() {
+            try {
+                if (this.polyRiver) {
+                    if (!this.map.getSource("polyRiver")) {
+                        this.map.addSource("polyRiver", {
+                            type: "vector",
+                            url: `mapbox://h-a-s-e-m.87m54asr`,
+                        });
+                    }
+
+                    if (!this.map.getLayer("polyRiver")) {
+                        this.map.addLayer({
+                            id: "polyRiver",
+                            type: "fill",
+                            source: "polyRiver",
+                            "source-layer": "AR_POLY_River-87tjgw",
+                            paint: {
+                                "fill-color": "blue",
+                            },
+                        });
+                        console.log("Poly River layer added");
+                    } else {
+                        console.log("Poly River layer already added");
+                    }
+                } else {
+                    // Remove the layer and source if the switch is turned off
+                    if (this.map.getLayer("polyRiver")) {
+                        this.map.removeLayer("polyRiver");
+                    }
+                    if (this.map.getSource("polyRiver")) {
+                        this.map.removeSource("polyRiver");
+                    }
+                    console.log("Poly River layer removed");
+                }
+            } catch (error) {
+                console.error("Error in handlerRiver:", error);
+            }
+        },
+
+
+        // async handlerRiver() {
+        //     if (this.polyRiver) {
+        //         if (!this.map.getSource("polyRiver")) {
+        //             this.map.addSource("polyRiver", {
+        //                 type: "vector",
+        //                 url: `mapbox://h-a-s-e-m.87m54asr`,
+        //             });
+        //         }
+
+        //         if (!this.map.getLayer("polyRiver")) {
+        //             this.map.addLayer({
+        //                 id: "polyRiver",
+        //                 type: "fill",
+        //                 source: "polyRiver",
+        //                 "source-layer": "AR_POLY_River-87tjgw",
+        //                 paint: {
+        //                     "fill-color": "blue",
+        //                 },
+        //             });
+        //         }
+        //         console.log("Poly River layer added");
+        //     } else {
+        //         // Remove the layer and source if the switch is turned off
+        //         if (this.map.getLayer("polyRiver")) {
+        //             this.map.removeLayer("polyRiver");
+        //         }
+        //         if (this.map.getSource("polyRiver")) {
+        //             this.map.removeSource("polyRiver");
+        //         }
+        //         console.log("Poly River layer removed");
+        //     }
+        // },
+
+        // async handlerRiver() {
+        //   if (this.polyRiver) {
+        //     if (!this.map.getSource("polyRiver")) {
+        //       this.map.addSource("polyRiver", {
+        //         type: "vector",
+        //         url: `mapbox://h-a-s-e-m.87m54asr`,
+        //       });
+        //     }
+
+        //     if (!this.map.getLayer("polyRiver")) {
+        //       this.map.addLayer({
+        //         id: "polyRiver",
+        //         type: "fill",
+        //         source: "polyRiver",
+        //         "source-layer": "AR_POLY_River-87tjgw",
+        //         paint: {
+        //           "fill-color": "blue",
+        //         },
+        //       });
+        //     }
+        //   } else {
+        //     // Remove the layer and source if the switch is turned off
+        //     if (this.map.getLayer("polyRiver")) {
+        //       this.map.removeLayer("polyRiver");
+        //     }
+        //     if (this.map.getSource("polyRiver")) {
+        //       this.map.removeSource("polyRiver");
+        //     }
+        //     console.log("Poly River layer removed");
+        //   }
+        // },
+
+        async handlerRiverBasin() {
+            try {
+                if (this.riverBasin) {
+                    if (!this.map.getSource("riverBasin")) {
+                        this.map.addSource("riverBasin", {
+                            type: "vector",
+                            url: `mapbox://h-a-s-e-m.dv71lz3o`,
+                        });
+                    }
+
+                    if (!this.map.getLayer("riverBasin")) {
+                        this.map.addLayer({
+                            id: "riverBasin",
+                            type: "line",
+                            source: "riverBasin",
+                            "source-layer": "basin-data-9vl6xn",
+                            paint: {
+                                "line-color": "green",
+                                "line-opacity":1,
+                                "line-width": 2 
+                            },
+                        });
+                        console.log("River Basin layer added");
+                    } else {
+                        console.log("River Basin layer already added");
+                    }
+                } else {
+                    // Remove the layer and source if the switch is turned off
+                    if (this.map.getLayer("riverBasin")) {
+                        this.map.removeLayer("riverBasin");
+                    }
+                    if (this.map.getSource("riverBasin")) {
+                        this.map.removeSource("riverBasin");
+                    }
+                    console.log("River Basin layer removed");
+                }
+            } catch (error) {
+                console.error("Error in handlerRiverBasin:", error);
+            }
+        },
+    }, 
+
+    mounted() {
+        let accessToken = process.env.VUE_APP_MAP_TOKEN;
+        mapboxgl.accessToken = accessToken;
+
+        try {
+            const map = new mapboxgl.Map({
+                container: this.$refs.mapContainer,
+                style: "mapbox://styles/mapbox/streets-v11",
+                zoom: 7,
+                center: [94.7278, 28.218],
+            });
+            map.addControl(new mapboxgl.NavigationControl());
+            this.map = map;
+            this.handlerAdmin();
+            this.handlerRiver();
+        } catch (error) {
+            console.error("Map initialization error:", error);
+        }
+    },
+
+    watch: {
+        // Watch for changes in polyRiver and call handlerRiver when it changes
+        polyRiver: "handlerRiver",
+        APAdmin: "handlerAdmin",
+        riverBasin: "handlerRiverBasin",
+    },
+};
+</script>
+
+
+<!-- 
+<script>
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
+import DistDropDownComp from "@/components/DistDropDownComp.vue";
+import DashboardSidebar from "@/components/DashboardSidebar.vue";
+import DashboardButton from "@/components/DashboardButton.vue";
+import IconComp from "@/components/IconComp.vue";
+
+export default {
+    components: {
+        DistDropDownComp,
+        DashboardSidebar,
+        DashboardButton,
+        IconComp,
+    },
+
+    data() {
+        return {
+            map: null,
+            APAdmin: true,
+            polyRiver: false,
+            mergedRiver: true,
+            selectedDistrict: "",
+        };
+    },
+    methods: {
+        async handlerAdmin() {
+            if (this.APAdmin) {
+                if (!this.map.getSource("APAdmin")) {
+                    this.map.addSource("APAdmin", {
+                        type: "vector",
+                        url: `mapbox://h-a-s-e-m.2rhf6ijs`,
+                    });
+                }
+
+                if (!this.map.getLayer("APAdmin")) {
+                    this.map.addLayer({
+                        id: "APAdmin",
+                        type: "line",
+                        source: "APAdmin",
+                        "source-layer": "State_Boundaries-1dhh86",
+                        paint: {
+                            "line-color": "black",
+                            "line-opacity": 1,
+                            "line-width": 1.5,
+                        },
+                    });
+                }
+            } else {
+                console.log(Math.random(), "No admin layer ");
+            }
+        },
+
+        async handlerRiver() {
+            if (!this.polyRiver) {
+                if (!this.map.getSource("polyRiver")) {
+                    this.map.addSource("polyRiver", {
+                        type: "vector",
+                        url: `mapbox://h-a-s-e-m.87m54asr`,
+                    });
+                }
+
+                if (!this.map.getLayer("polyRiver")) {
+                    this.map.addLayer({
+                        id: "polyRiver",
+                        type: "fill",
+                        source: "polyRiver",
+                        "source-layer": "AR_POLY_River-87tjgw",
+                        paint: {
+                            "fill-color": "blue",
+                        },
+                    });
+                }
+            } else {
+                console.log("Poly River layer already added");
+            }
+        },
+    },
+
+    mounted() {
+        let accessToken = process.env.VUE_APP_MAP_TOKEN;
+        mapboxgl.accessToken = accessToken;
+
+        try {
+            const map = new mapboxgl.Map({
+                container: this.$refs.mapContainer,
+                style: "mapbox://styles/mapbox/streets-v11",
+                zoom: 7,
+                center: [94.7278, 28.218],
+            });
+            map.addControl(new mapboxgl.NavigationControl());
+            this.map = map;
+            this.handlerAdmin();
+            this.handlerRiver();
+        } catch (error) {
+            console.error("Map initialization error:", error);
+        }
+        map.addControl(new mapboxgl.NavigationControl());
+        this.map = map;
+    },
+};
+</script>  -->
+
+
+
+
+
+<style>
+.map-container {
+    position: relative;
+    height: auto;
+    width: 100%;
+}
+
+.custom-layers-style {
+    position: absolute;
+    background: rgba(25, 38, 66, 0.4);
+    border-radius: 12px;
+    left: 81rem;
+    top: 5.3rem;
+    padding: 0 10px;
+}
+
+.custom-district-dropdown-style {
+    position: absolute;
+    background: rgba(25, 38, 66, 0.4);
+    border-radius: 12px;
+    border-radius: 12px;
+    left: 64rem;
+    bottom: 35.8rem;
+}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- <script>
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
+import DistDropDownComp from "@/components/DistDropDownComp.vue";
+import DashboardSidebar from "@/components/DashboardSidebar.vue";
+import DashboardButton from "@/components/DashboardButton.vue";
+import IconComp from "@/components/IconComp.vue";
+
+export default {
+    components: {
+        DistDropDownComp,
+        DashboardSidebar,
+        DashboardButton,
+        IconComp,
+    },
+
+    data() {
+        return {
+            map: null,
+            APAdmin: true,
+            polyRiver: false,
+            mergedRiver: true,
+            selectedDistrict: "",
+        };
+    },
+    methods: {
+        // async handlerAdmin() {
+        //     // let accessToken = process.env.VUE_APP_MAP_TOKEN;
+        //     // mapboxgl.accessToken = accessToken;
+        //     // const map = await new  mapboxgl.Map({
+        //     //     container: this.$refs.mapContainer,
+        //     //     style: "mapbox://styles/mapbox/streets-v11",
+        //     //     zoom: 7,
+        //     //     center: [94.7278, 28.218],
+        //     // });
+        //     if (!this.APAdmin) {
+        //         map.on("load", () => {
+        //             map.addSource("APAdmin", {
+        //                 type: "vector",
+        //                 url: `mapbox://h-a-s-e-m.2rhf6ijs`,
+        //             });
+
+        //             map.addLayer({
+        //                 id: "APAdmin",
+        //                 type: "line",
+        //                 source: "APAdmin",
+        //                 "source-layer": "State_Boundaries-1dhh86",
+        //                 paint: {
+        //                     "line-color": "black",
+        //                     "line-opacity": 1,
+        //                     "line-width": 1.5,
+        //                 },
+        //             });
+        //         });
+        //     } else {
+        //         console.log(Math.random(), "No admin layer ")
+        //     }
+        // },
+
+        async handlerAdmin() {
+            if (this.APAdmin) {
+                if (this.map.getSource("APAdmin")) {
+                    // Only add the source if it doesn't exist
+                    await this.map.addSource("APAdmin", {
+                        type: "vector",
+                        url: `mapbox://h-a-s-e-m.2rhf6ijs`,
+                    });
+                }
+
+                if (this.map.getLayer("APAdmin")) {
+                    // Only add the layer if it doesn't exist
+                    this.map.addLayer({
+                        id: "APAdmin",
+                        type: "line",
+                        source: "APAdmin",
+                        "source-layer": "State_Boundaries-1dhh86",
+                        paint: {
+                            "line-color": "black",
+                            "line-opacity": 1,
+                            "line-width": 1.5,
+                        },
+                    });
+                }
+            } else {
+                console.log(Math.random(), "No admin layer ");
+            }
+        },
+
+        async handlerRiver() {
+            let accessToken = process.env.VUE_APP_MAP_TOKEN;
+            mapboxgl.accessToken = accessToken;
+            const map = await new mapboxgl.Map({
+                container: this.$refs.mapContainer,
+                style: "mapbox://styles/mapbox/streets-v11",
+                zoom: 7,
+                center: [94.7278, 28.218],
+            });
+            if (!this.polyRiver) {
+                map.on("load", () => {
+                    map.addSource("polyRiver", {
+                        type: "vector",
+                        url: `mapbox://h-a-s-e-m.87m54asr`,
+                    });
+
+                    map.addLayer({
+                        id: "polyRiver",
+                        type: "fill",
+                        source: "polyRiver",
+                        "source-layer": "AR_POLY_River-87tjgw",
+                        paint: {
+                            "fill-color": "blue",
+                        },
+                    });
+                });
+            } else {
+
+            }
+        },
+    },
+
+
+
+    mounted() {
+        let accessToken = process.env.VUE_APP_MAP_TOKEN;
+        mapboxgl.accessToken = accessToken;
+
+        const map = new mapboxgl.Map({
+            container: this.$refs.mapContainer,
+            style: "mapbox://styles/mapbox/streets-v11",
+            zoom: 7,
+            center: [94.7278, 28.218],
+        });
+        map.addControl(new mapboxgl.NavigationControl());
+        this.map = map;
+        this.handlerAdmin();
+        this.handlerRiver();
+    },
+
+
+};
+</script> -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset='utf-8' />
+  <title>Colorized DEM Map</title>
+  <meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no' />
+  <script src='https://api.mapbox.com/mapbox-gl-js/v2.6.1/mapbox-gl.js'></script>
+  <link href='https://api.mapbox.com/mapbox-gl-js/v2.6.1/mapbox-gl.css' rel='stylesheet' />
+  <style>
+    body { margin: 0; padding: 0; }
+    #map { position: absolute; top: 0; bottom: 0; width: 100%; }
+  </style>
+</head>
+<body>
+
+<div id='map'></div>
+
+<script>
+  // Replace these values with your own
+  const accessToken = 'YOUR_MAPBOX_ACCESS_TOKEN';
+  const tilesetSourceId = 'YOUR_TILESET_SOURCE_ID';
+  const demLayerId = 'YOUR_DEM_LAYER_ID';
+
+  // Initialize the map
+  mapboxgl.accessToken = accessToken;
+  const map = new mapboxgl.Map({
+    container: 'map',
+    style: 'mapbox://styles/mapbox/streets-v11', // You can use your own base style
+    center: [-74.5, 40], // Set the initial center of the map
+    zoom: 9 // Set the initial zoom level
+  });
+
+  // Add the DEM layer to the map
+  map.on('load', () => {
+    map.addLayer({
+      'id': demLayerId,
+      'type': 'hillshade', // or 'raster' depending on your choice
+      'source': tilesetSourceId,
+      'paint': {
+        'hillshade-illumination-anchor': 'map',
+        'hillshade-illumination-direction': 180,
+        'hillshade-exaggeration': 1.5,
+        'hillshade-shadow-coloffffff',
+        'hillshade-color-ramp': [r': '#000000',
+        'hillshade-highlight-color': '#
+          '#000000', // Lowest elevation color
+          '#ffffff'  // Highest elevation color
+        ]
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

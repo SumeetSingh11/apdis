@@ -1,0 +1,607 @@
+<template>
+  <div class="d-flex" style="height: 90vh">
+    <div>
+      <SideBar />
+    </div>
+
+    <div>
+      <div ref="mapContainer" style="height: 80vh; width: 81.2rem"></div>
+      <div>
+        <v-switch
+          label="State Boundary"
+          :model-value="true"
+          color="primary"
+          @click="toggleLayer('customLayer2', 'APAdmin')"
+        >
+          Administrative
+        </v-switch>
+
+        <v-switch
+          @click="toggleLayer('customLayer', 'abc')"
+          color="primary"
+          :model-value="false"
+          label="Major River"
+        >
+          River
+        </v-switch>
+        <v-switch
+          color="primary"
+          :model-value="false"
+          label="All River"
+          @click="toggleLayerWithAlert('customLayer3', 'mergedRiver')"
+          >All river alert</v-switch
+        >
+      </div>
+      <div>
+        <div id="popup" class="mapboxgl-popup" v-show="popupVisible">
+          <div id="popup-content">
+            <span
+              class="mapboxgl-popup-close-button ml-4"
+              style="font-size: 20px"
+              @click="closePopup"
+              >X</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import SideBar from "./SideBar.vue";
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
+
+export default {
+  components: {
+    SideBar,
+  },
+
+  data() {
+    return {
+      map: null,
+      layers: {
+        customLayer: false,
+        customLayer2: true,
+        customLayer3: false,
+      },
+      popup: null,
+      popupVisible: false,
+    };
+  },
+
+  mounted() {
+    let accessToken = process.env.VUE_APP_MAP_TOKEN;
+    // Remove quotes if they exist
+    accessToken = accessToken.replace(/^"(.+(?="$))"$/, "$1");
+    mapboxgl.accessToken = accessToken;
+
+    const map = new mapboxgl.Map({
+      container: this.$refs.mapContainer,
+      style: "mapbox://styles/mapbox/streets-v11",
+      zoom: 7,
+      center: [94.7278, 28.218],
+    });
+
+    map.addControl(new mapboxgl.NavigationControl());
+
+    // map.on("load", () => {
+    //   map.addSource("mergedRiver", {
+    //     type: "vector",
+    //     url: `mapbox://h-a-s-e-m.dnios86e`,
+    //   });
+
+    //   map.addLayer({
+    //     id: "customLayer",
+    //     type: "fill",
+    //     source: "mergedRiver",
+    //     "source-layer": "all_shp_merged-3az31k",
+    //     paint: {
+    //       "fill-opacity": 0.6,
+    //       "fill-color": "blue",
+    //     },
+    //   });
+
+    //   this.popup = new mapboxgl.Popup({
+    //     closeButton: true,
+    //     closeOnClick: true,
+    //   });
+
+    //   // Map click event to show attribute information in a popup
+    //   this.map.on("click", "customLayer", (e) => {
+    //     const features = this.map.queryRenderedFeatures(e.point, {
+    //       layers: ["customLayer"],
+    //     });
+
+    //     if (!features.length) {
+    //       this.popup.remove();
+    //       this.popupVisible = false;
+    //       return;
+    //     }
+
+    //     const feature = features[0];
+    //     const properties = feature.properties;
+
+    //     const popupContent = document.createElement("div");
+
+    //     let content = "<div>";
+    //     for (const key in properties) {
+    //       if (properties.hasOwnProperty(key)) {
+    //         content += `<strong>${key}:</strong> ${properties[key]}<br>`;
+    //       }
+    //     }
+    //     content += "</div>";
+
+    //     popupContent.innerHTML = content;
+
+    //     this.popup
+    //       .setLngLat(e.lngLat)
+    //       .setDOMContent(popupContent)
+    //       .addTo(this.map);
+    //     this.popupVisible = true;
+    //   });
+    // });
+
+    // map.on("load", () => {
+    //   map.addSource("mergedRiver", {
+    //     type: "vector",
+    //     url: `mapbox://h-a-s-e-m.dnios86e`,
+    //   });
+
+    //   // Define an array of colors for different IDs
+    //   const colors = [
+    //     "blue",
+    //     "red",
+    //     "green",
+    //     "yellow",
+    //     "orange",
+    //     "purple",
+    //     "cyan",
+    //     "magenta",
+    //     "teal",
+    //   ];
+
+    //   map.addLayer({
+    //     id: "customLayer",
+    //     type: "line",
+    //     source: "mergedRiver",
+    //     "source-layer": "all_shp_merged-3az31k",
+    //     paint: {
+    //       // "line-opacity": 0.6,
+    //       "line-width": 2,
+    //       "line-color": [
+    //         "match",
+    //         ["get", "ID"], // Assuming "id" is the property name containing the IDs
+    //         1,
+    //         colors[0],
+    //         2,
+    //         colors[1],
+    //         3,
+    //         colors[2],
+    //         4,
+    //         colors[3],
+    //         5,
+    //         colors[4],
+    //         6,
+    //         colors[5],
+    //         7,
+    //         colors[6],
+    //         8,
+    //         colors[7],
+    //         9,
+    //         colors[8],
+    //         "red", // Default color if ID doesn't match any of the specified values
+    //       ],
+    //     },
+    //   });
+
+    //   this.popup = new mapboxgl.Popup({
+    //     closeButton: true,
+    //     closeOnClick: true,
+    //   });
+
+    //   // Map click event to show attribute information in a popup
+    //   this.map.on("click", "customLayer", (e) => {
+    //     const features = this.map.queryRenderedFeatures(e.point, {
+    //       layers: ["customLayer"],
+    //     });
+
+    //     if (!features.length) {
+    //       this.popup.remove();
+    //       this.popupVisible = false;
+    //       return;
+    //     }
+
+    //     const feature = features[0];
+    //     const properties = feature.properties;
+
+    //     const popupContent = document.createElement("div");
+
+    //     let content = "<div>";
+    //     for (const key in properties) {
+    //       if (properties.hasOwnProperty(key)) {
+    //         content += `<strong>${key}:</strong> ${properties[key]}<br>`;
+    //       }
+    //     }
+    //     content += "</div>";
+
+    //     popupContent.innerHTML = content;
+
+    //     this.popup
+    //       .setLngLat(e.lngLat)
+    //       .setDOMContent(popupContent)
+    //       .addTo(this.map);
+    //     this.popupVisible = true;
+    //   });
+    // });
+
+    map.on("load", () => {
+      map.addSource("APAdmin", {
+        type: "vector",
+        url: `mapbox://h-a-s-e-m.2rhf6ijs`,
+      });
+
+      map.addLayer({
+        id: "customLayer2",
+        type: "line",
+        source: "APAdmin",
+        "source-layer": "State_Boundaries-1dhh86",
+        paint: {
+          "line-color": "black",
+          "line-opacity": 1,
+          "line-width": 1.5,
+        },
+      });
+    });
+
+    // map.on("load", () => {
+    //   map.addSource("mergedRiver", {
+    //     type: "vector",
+    //     url: `mapbox://h-a-s-e-m.dnios86e`,
+    //   });
+
+    //   map.addLayer({
+    //     id: "customLayer3",
+    //     type: "line",
+    //     source: "mergedRiver",
+    //     "source-layer": "all_shp_merged-3az31k",
+    //     paint: {
+    //       "line-color": "green",
+    //       "line-width": 0.8,
+    //     },
+    //   });
+    // });
+
+    map.on("load", () => {
+      map.addSource("mergedRiver", {
+        type: "vector",
+        url: `mapbox://h-a-s-e-m.dnios86e`,
+      });
+
+      // Define an array of colors for different IDs
+      const colors = [
+        "blue",
+        "red",
+        "green",
+        "yellow",
+        "orange",
+        "purple",
+        "cyan",
+        "magenta",
+        "teal",
+      ];
+
+      map.addLayer({
+        id: "customLayer",
+        type: "line",
+        source: "mergedRiver",
+        "source-layer": "all_shp_merged-3az31k",
+        paint: {
+          "line-opacity": 0.6,
+          "line-color": [
+            "match",
+            ["get", "ID"], // Assuming "ID" is the property name containing the IDs
+            1,
+            colors[0],
+            2,
+            colors[1],
+            3,
+            colors[2],
+            4,
+            colors[3],
+            5,
+            colors[4],
+            6,
+            colors[5],
+            7,
+            colors[6],
+            8,
+            colors[7],
+            9,
+            colors[8],
+            "red", // Default color if ID doesn't match any of the specified values
+          ],
+        },
+      });
+
+      this.popup = new mapboxgl.Popup({
+        closeButton: true,
+        closeOnClick: true,
+      });
+
+      // Map click event to show attribute information in a popup
+      this.map.on("click", "customLayer", (e) => {
+        const features = this.map.queryRenderedFeatures(e.point, {
+          layers: ["customLayer"],
+        });
+
+        if (!features.length) {
+          this.popup.remove();
+          this.popupVisible = false;
+          return;
+        }
+
+        const feature = features[0];
+        const properties = feature.properties;
+
+        const popupContent = document.createElement("div");
+
+        let content = "<div>";
+        for (const key in properties) {
+          if (properties.hasOwnProperty(key)) {
+            content += `<strong>${key}:</strong> ${properties[key]}<br>`;
+          }
+        }
+        content += "</div>";
+
+        popupContent.innerHTML = content;
+
+        this.popup
+          .setLngLat(e.lngLat)
+          .setDOMContent(popupContent)
+          .addTo(this.map);
+        this.popupVisible = true;
+      });
+    });
+
+    this.map = map;
+  },
+
+  methods: {
+    toggleLayer(layerId, source) {
+      this.layers[layerId] = !this.layers[layerId];
+
+      if (this.layers[layerId]) {
+        this.map.setLayoutProperty(layerId, "visibility", "visible");
+      } else {
+        this.map.setLayoutProperty(layerId, "visibility", "none");
+      }
+    },
+    toggleLayerWithAlert(layerId, source) {
+      this.toggleLayer(layerId, source); // Toggles the layer
+
+      if (this.map.getZoom() < 10) {
+        alert("Zoom in more to see the layer!");
+      }
+    },
+    closePopup() {
+      this.popup.remove();
+      this.popupVisible = false;
+    },
+  },
+};
+</script>
+
+<style>
+.map-container {
+  height: 90vh;
+  width: 100%;
+}
+
+.marker {
+  background-color: #007bff;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: block;
+}
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+script 
+
+<!-- <script>
+import SideBar from "./SideBar.vue";
+import mapboxgl from "mapbox-gl";
+import "mapbox-gl/dist/mapbox-gl.css";
+import ToggleComp from "@/components/ToggleComp.vue";
+import DistDropDownComp from "@/components/DistDropDownComp.vue";
+
+export default {
+  components: {
+    SideBar,
+    ToggleComp,
+    DistDropDownComp,
+  },
+
+  data() {
+    return {
+      map: null,
+      layers: {
+        APAdmin: false,
+        mergedRiver: false,
+      },
+      popup: null,
+      popupVisible: false,
+      APRiverAttributes: null,
+    };
+  },
+
+  mounted() {
+    let accessToken = process.env.VUE_APP_MAP_TOKEN;
+    accessToken = accessToken.replace(/^"(.+(?="$))"$/, "$1");
+    mapboxgl.accessToken = accessToken;
+
+    const map = new mapboxgl.Map({
+      container: this.$refs.mapContainer,
+      style: "mapbox://styles/mapbox/streets-v11",
+      zoom: 7,
+      center: [94.7278, 28.218],
+    });
+
+    map.addControl(new mapboxgl.NavigationControl());
+
+    map.on("load", () => {
+      map.addSource("APRiver", {
+        type: "vector",
+        url: `mapbox://h-a-s-e-m.9fxaxjss`,
+      });
+
+      map.addLayer({
+        id: "APRiver",
+        type: "line",
+        source: "APRiver",
+        "source-layer": "AP_attribute_reduced-d208ym",
+
+        paint: {
+          "line-color": "green",
+          "line-width": 2,
+        },
+      });
+
+      // Get information about the map source and layer
+      const sourceInfo = map.getSource("APRiver");
+      console.log(sourceInfo);
+
+      // Create an object to store the map data
+      this.APRiverAttributes = {
+        sourceId: "APRiver",
+        sourceType: sourceInfo.type,
+        sourceUrl: sourceInfo.url,
+        sourceLayer: "AP_attribute_reduced-d208ym", // Adjust based on your source layer
+        // Add other attributes as needed
+      };
+
+      // Log the map data
+      console.log("APRiver Attributes:", this.APRiverAttributes);
+    });
+
+    this.map = map;
+  },
+
+  methods: {
+    toggleLayer(layerId, source) {
+      this.layers[layerId] = !this.layers[layerId];
+
+      if (this.layers[layerId]) {
+        this.map.setLayoutProperty(layerId, "visibility", "visible");
+      } else {
+        this.map.setLayoutProperty(layerId, "visibility", "none");
+      }
+    },
+
+    toggleLayerWithAlert(layerId, source) {
+      this.toggleLayer(layerId, source);
+
+      if (this.map.getZoom() < 10) {
+        alert("Zoom in more to see the layer!");
+      }
+    },
+
+    closePopup() {
+      this.popup.remove();
+      this.popupVisible = false;
+    },
+  },
+};
+</script> -->
+
+
+
+
+
+===========================================
+
+toggler switcher methods 
+  // methods: {
+  //   handlerAdmin() {
+  //     this.map.setLayoutProperty(
+  //       "APAdmin",
+  //       "visibility",
+  //       !this.layers.APAdmin ? "visible" : "none"
+  //     );
+  //   },
+
+  //   handlerMergedRiver() {
+  //     this.map.setLayoutProperty(
+  //       "APRiver",
+  //       "visibility",
+  //       !this.layers.mergedRiver ? "visible" : "none"
+  //     );
+  //   },
+  // },
+
+
+
+  ===============
+
+   <!-- <div>
+        <div id="popup" class="mapboxgl-popup" v-show="popupVisible">
+          <div id="popup-content">
+            <span
+              class="mapboxgl-popup-close-button ml-4"
+              style="font-size: 20px"
+              @click="closePopup"
+              >X</span
+            >
+          </div>
+        </div>
+      </div> -->
+
+ 
+    <!-- div for the layer list  -->
+    <!-- <div>
+        <div class="custom-toggle-elm m-0 p-0" style="border: 2px solid green">
+          <div>
+            <h3 class="text-center align-center">Layers</h3>
+          </div>
+          <div class="ml-2">
+            <v-switch
+              v-model="layers.APAdmin"
+              color="blue"
+              label="Administrative"
+              @click="handlerAdmin()"
+            >
+            </v-switch>
+            <v-switch
+              v-model="layers.mergedRiver"
+              color="blue"
+              label="River"
+              @click="handlerMergedRiver()"
+            ></v-switch>
+          </div>
+        </div>
+      </div> -->
