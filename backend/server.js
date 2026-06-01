@@ -36,21 +36,27 @@ const PORT = process.env.PORT || 5001;
 app.use(helmet());
 
 // CORS – allow the Vue dev server and any configured origins
-const allowedOrigins = (process.env.CORS_ORIGINS || "http://localhost:3000,http://localhost:5173")
+// Set CORS_ORIGINS=* in .env to allow all origins (useful for IP-based testing)
+const rawOrigins = (process.env.CORS_ORIGINS || "http://localhost:3000,http://localhost:5173")
   .split(",")
   .map((o) => o.trim());
 
+const allowAllOrigins = rawOrigins.includes("*");
+
 app.use(
   cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (e.g., curl, Postman)
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error(`CORS: origin ${origin} not allowed`));
-      }
-    },
-    credentials: true,
+    origin: allowAllOrigins
+      ? "*"
+      : (origin, callback) => {
+          // Allow requests with no origin (e.g., curl, Postman)
+          if (!origin || rawOrigins.includes(origin)) {
+            callback(null, true);
+          } else {
+            callback(new Error(`CORS: origin ${origin} not allowed`));
+          }
+        },
+    // credentials cannot be used with wildcard origin
+    credentials: !allowAllOrigins,
   })
 );
 
